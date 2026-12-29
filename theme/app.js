@@ -132,6 +132,9 @@ const main=$('main'),home=PREVIEW?main.innerHTML:'';
 function show(id){const t=id&&document.getElementById('page-'+id);main.innerHTML=t?t.innerHTML:home;scrollTo(0,0);try{history.replaceState(null,'','#'+(t?id:'home'))}catch(e){}setup(main);rows();allEnds()}
 if(PREVIEW&&location.hash.length>1&&document.getElementById('page-'+location.hash.slice(1)))show(location.hash.slice(1));else{setup(document);rows()}
 allEnds();
+/* YouTube answers with a small grey box when a video has no large picture: use the normal one instead */
+const grey=i=>{if(i.naturalWidth&&i.naturalWidth<200&&/maxresdefault/.test(i.src)){i.src=i.src.replace('maxresdefault','hqdefault');const g=i.closest('.slide')&&$('.glow',i.closest('.slide'));if(g)g.style.backgroundImage=`url(${i.src})`}};
+$$('img[src*="maxresdefault"]').forEach(i=>i.complete?grey(i):i.addEventListener('load',()=>grey(i),{once:true}));
 /* red dot on Social Media: blinks three times once per visit, and goes away for the day after the page is opened */
 if(!PREVIEW)try{const d=new Date().toDateString();if(/\/posts\//.test(location.pathname))localStorage.setItem('posts-seen',d);const on=localStorage.getItem('posts-seen')!==d,calm=sessionStorage.getItem('blinked');$$('[data-dot]').forEach(x=>x.hidden=!on);if(calm)document.documentElement.classList.add('calm');sessionStorage.setItem('blinked','1')}catch(e){}
 })();

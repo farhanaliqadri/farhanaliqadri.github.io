@@ -36,7 +36,10 @@ def ago(v):
     a=v['age'];return 'This week' if a<8 else f'{round(a/7)} weeks ago' if a<30 else 'Last month' if a<60 else f'{a//30} months ago' if a<360 else '1 year ago' if a<730 else f'{a//365} years ago'
 I={'search':'<path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.9 4.9-1.4 1.400-4.900-4.900A7.500 7.500 0 1 1 10.500 3zm0 2a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11z"/>','play':'<path d="M7 4v16l13-8z"/>','heart':'<path d="M12 20.500 4.600 13A5 5 0 0 1 11.700 6l.3.3.3-.3a5 5 0 0 1 7.100 7z"/>','home':'<path d="M12 3 3 10.500V21h6.500v-6h5v6H21V10.500z"/>','prev':'<path d="m15.500 4.500-7.500 7.500 7.500 7.500 1.800-1.800L11.600 12l5.700-5.700z"/>','next':'<path d="m8.500 4.500 7.500 7.500-7.500 7.500-1.800-1.800L12.400 12 6.700 6.300z"/>','close':'<path d="m5.400 4 6.600 6.600L18.600 4 20 5.400 13.400 12l6.600 6.600-1.400 1.400-6.600-6.600L5.400 20 4 18.600 10.600 12 4 5.400z"/>','wa':'<path d="M12 3a9 9 0 0 0-7.700 13.600L3 21l4.500-1.200A9 9 0 1 0 12 3zm0 1.800a7.200 7.200 0 1 1-3.900 13.200l-.3-.2-2.200.6.6-2.100-.2-.4A7.200 7.200 0 0 1 12 4.800zM9.200 7.900c-.6 0-1.400.7-1.400 1.900 0 1.900 2.700 5.300 6 5.300 1.300 0 2.200-.9 2.200-1.700 0-.4-1.700-1.200-2-1.200-.4 0-.7 1-1.100 1-.5 0-2.700-1.600-2.700-2.600 0-.3.6-.7.6-1.100 0-.3-.6-1.600-1.100-1.600z"/>','mode':'<path d="M12 3a9 9 0 1 0 9 9c0-.5 0-.9-.1-1.300A6 6 0 0 1 12.800 3.100 9 9 0 0 0 12 3z"/>','more':'<path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/>'}
 svg=lambda n:f'<svg viewBox="0 0 24 24" aria-hidden="true">{I[n]}</svg>'
+# old videos have no large picture on YouTube (it answers with a grey box), so they use the normal one
+SMALL=set((D/'small-picture.txt').read_text('utf-8').split()) if (D/'small-picture.txt').exists() else set()
 def pic(i,yt,q='hqdefault'):
+    if yt in SMALL:q='hqdefault'
     if not PRE:return f'https://i.ytimg.com/vi/{yt}/{q}.jpg'
     return f'preview-img/{i}.jpg' if i and (H/'preview-img'/f'{i}.jpg').exists() else ''
 LC={'Punjabi':'pa','Sindhi':'sd','Saraiki':'skr','Persian':'fa','Arabic':'ar','Balochi':'bal'}
