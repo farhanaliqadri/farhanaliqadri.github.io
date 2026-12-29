@@ -1,0 +1,193 @@
+{
+ "name": "Farhan Ali Qadri",
+ "name_urdu": "فرحان علی قادری",
+ "description": "Hamd, naat and manqabat by Farhan Ali Qadri, with lyrics in Urdu, Roman, Hindi and English.",
+ "site_url": "https://farhanaliqadri.github.io",
+ "hidden_until_launch": false,
+ "show_story": true,
+ "share_photo": "stage-6.jpg",
+ "own_channel": "Farhan Ali Qadri",
+ "channel_order": [
+  "Farhan Ali Qadri",
+  "Voice Of Farhan",
+  "Hi-Tech Islamic Naat",
+  "OSA Islamic",
+  "Oriental Star Agencies Ltd",
+  "Heera Gold",
+  "Heera Digital Naat",
+  "M3 Media Productions - Islamic",
+  "Nice & Wise",
+  "Haq Production Tv Official",
+  "Farhan Ali Qadri - Topic",
+  "iFarhanTube"
+ ],
+ "colours": {
+  "dark": {
+   "ground": "#151a2d",
+   "panel": "#20263d",
+   "ink": "#ffffff",
+   "soft": "#b4bad2",
+   "accent": "#c4314b",
+   "mark": "#ffffff"
+  },
+  "light": {
+   "ground": "#ffffff",
+   "panel": "#eef0f6",
+   "ink": "#181c2c",
+   "soft": "#555c78",
+   "accent": "#a81f38",
+   "mark": "#a81f38"
+  }
+ },
+ "channels": [
+  [
+   "Farhan Ali Qadri",
+   "https://www.youtube.com/@FarhanAliQadriOfficial"
+  ],
+  [
+   "Voice Of Farhan",
+   "https://www.youtube.com/@farhanaliqadriofficial4526"
+  ],
+  [
+   "Farhan Ali Qadri VLOGS",
+   "https://www.youtube.com/@FarhanAliQadriVLOGS"
+  ]
+ ],
+ "social": [
+  {
+   "name": "Facebook",
+   "url": "https://www.facebook.com/FarhanAliQadriOfficial",
+   "embed": "https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2FFarhanAliQadriOfficial&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true",
+   "height": "640px"
+  },
+  {
+   "name": "Instagram",
+   "url": "https://www.instagram.com/farhanaliqadriofficial/",
+   "embed": "https://www.instagram.com/farhanaliqadriofficial/embed/",
+   "height": "calc(150px + 66cqi)"
+  },
+  {
+   "name": "TikTok",
+   "url": "https://www.tiktok.com/@farhanaliqadriofficial",
+   "embed": "https://www.tiktok.com/embed/@farhanaliqadriofficial",
+   "height": "calc(100cqi + 90px)"
+  },
+  {
+   "name": "Facebook profile",
+   "url": "https://www.facebook.com/mfarhanaliq",
+   "embed": "https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fmfarhanaliq&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true",
+   "height": "640px"
+  },
+  {
+   "name": "YouTube",
+   "url": "https://www.youtube.com/@FarhanAliQadriOfficial",
+   "embed": ""
+  },
+  {
+   "name": "Shayan Ali Qadri",
+   "url": "https://www.facebook.com/shayanaliqadriofficial",
+   "embed": "https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fshayanaliqadriofficial&tabs=timeline&width=500&height=640&small_header=true&adapt_container_width=true",
+   "height": "640px"
+  }
+ ],
+ "contact": {
+  "whatsapp": "",
+  "note": "The mehfil booking number will be added here."
+ },
+ "about": {
+  "text": [
+   "Farhan Ali Qadri is a naat khwan from Jacobabad, Sindh. He began reciting as a small child, first at school and in milad and naat gatherings, and became known across the world as a child with \"Noor Wala Aaya Hai\".",
+   "He recites in Urdu, Sindhi, Punjabi, Saraiki and other languages. He has recited in cities and towns across Pakistan, and in the UK, Saudi Arabia, Dubai, Kuwait, Oman and Mauritius.",
+   "In April 2005 he won first prize in the All Pakistan Naat Competition held by Pakistan Television and the Pakistan Broadcasting Corporation. In 2012 he told The Regional Times that he had set up the Farhan Naat Academy to train young naat khwans."
+  ],
+  "facts": [
+   [
+    "Born",
+    "1 October 1995, Jacobabad"
+   ],
+   [
+    "Recites",
+    "Hamd, naat, manqabat and Sufi kalam"
+   ],
+   [
+    "Languages",
+    "Urdu, Sindhi, Punjabi, Saraiki and more"
+   ],
+   [
+    "Award",
+    "First prize, All Pakistan Naat Competition, 16 April 2005"
+   ]
+  ]
+ },
+ "lyric_notes": {
+  "tere-hote-janam-liya-hota": "The lyrics are written as Farhan Ali Qadri recites them. In the original kalam the last couplet has “Tahir” in place of “Roohi”.",
+  "mustafa-jaan-e-rehmat-pe-lakhon-salam": "The verses shown are the best-known ones of this kalam. Farhan Ali Qadri may recite others.",
+  "sab-se-aula-o-aala-hamara-nabi": "The verses shown are the best-known ones of this kalam. Farhan Ali Qadri may recite others.",
+  "qaseeda-e-noor": "The verses shown are the best-known ones of this kalam. Farhan Ali Qadri may recite others.",
+  "aaj-mehndi-hai-qasim-ki": "Some words could not be heard clearly in the recording and are shown as “…”. If you know them, tell us from the Contact page.",
+  "hujra-e-dil-mein-ali-ka-ladla": "Some words could not be heard clearly in the recording and are shown as “…”. If you know them, tell us from the Contact page.",
+  "nabi-ke-nawase-hussain": "Some words could not be heard clearly in the recording and are shown as “…”. If you know them, tell us from the Contact page.",
+  "ya-shaheed-e-karbala": "Some words could not be heard clearly in the recording and are shown as “…”. If you know them, tell us from the Contact page.",
+  "an-nabi-sallu-alaih": "These are some of the verses. Farhan Ali Qadri may recite others."
+ },
+ "sample_note": "",
+ "programme_words": {
+  "Mehfil": [
+   "mehfils",
+   "Complete mehfils",
+   "Full recordings, most of them filmed and uploaded by the organisers."
+  ],
+  "Interview": [
+   "interviews",
+   "Interviews and TV",
+   ""
+  ],
+  "Live": [
+   "live",
+   "Live sessions",
+   "From his own channel in spring 2020: his first live sessions and his Ramzan programme."
+  ],
+  "Vlog": [
+   "vlogs",
+   "Vlogs",
+   "From his own channel, Farhan Ali Qadri VLOGS. Tap a question and the video starts there.",
+   "https://www.youtube.com/@FarhanAliQadriVLOGS?sub_confirmation=1"
+  ]
+ },
+ "story": {
+  "title": "His story, in his own words",
+  "line": "Childhood, teachers, competitions and life on the road, as Farhan Ali Qadri tells it himself.",
+  "channel": "https://www.youtube.com/@FarhanAliQadriVLOGS",
+  "urdu": {
+   "note": "یہ آپ بیتی فرحان علی قادری کے اپنے وی لاگ چینل کی 75 ویڈیوز اور دو انٹرویوز (بلال بھٹی 2023، MBC ماریشس 2026) سے جمع کی گئی ہے۔ اس کی ساری معلومات وہی ہیں جو انہوں نے، ان کے والد نے اور ان کے استاد نے خود بتائیں۔ ترتیب اور تحریر ویب سائٹ کی ہے۔ ہر باب کے آخر میں ان ویڈیوز کے لنک ہیں جہاں سے وہ باتیں لی گئیں۔",
+   "channel": "وی لاگ چینل دیکھیں",
+   "sources": "یہ باتیں یہاں سے لی گئیں",
+   "chapters": "ابواب"
+  },
+  "english": {
+   "note": "This story was put together from 75 videos on Farhan Ali Qadri's own vlog channel and two interviews (Bilal Bhatti, 2023, and MBC Mauritius, 2026). Everything in it is what he, his father and his teacher say there; the arrangement and wording are by this website. Each chapter ends with links to the videos it comes from.",
+   "channel": "See the vlog channel",
+   "sources": "Where this comes from",
+   "chapters": "Chapters"
+  }
+ },
+ "youtube_feeds": [
+  {
+   "channel": "Farhan Ali Qadri",
+   "id": "UCSWewuJNhPagxNtC8d7CtcQ",
+   "goes_to": "kalam"
+  },
+  {
+   "channel": "Voice Of Farhan",
+   "id": "UCur4VnmAZRrtriws-HtAhMg",
+   "goes_to": "kalam"
+  },
+  {
+   "channel": "Farhan Ali Qadri VLOGS",
+   "id": "UCAEJRzQxBgElCfrJ6PN-f6Q",
+   "goes_to": "vlogs"
+  }
+ ],
+ "new_videos_from": "2026-12-28",
+ "ages_as_of": "2026-12-28"
+}
