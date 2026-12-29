@@ -53,11 +53,21 @@ function list(){
   e.textContent=mode==='saved'&&!sv.length?'Nothing saved yet. Tap the heart on any kalam and it will stay here, in this browser.':'No kalam matches this. Try fewer words, or clear the filters.';
   $('#clear').hidden=!f.length&&!q;paint();
 }
+/* ---------- share: the phone's own share menu, or a small list on a computer ---------- */
+const web=to=>(PREVIEW||location.protocol==='file:'?(window.SITE||'').replace(/\/$/,'')+'/'+to:new URL(ROOT+to,location.href.split('#')[0]).href).replace(/index\.html(?=#|$)/,'');
+function give(title,to){
+  const url=web(to);
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title,text:title,url}).catch(()=>{});return}
+  let d=$('.sharebox');if(!d){d=document.createElement('dialog');d.className='sharebox';d.setAttribute('aria-labelledby','sharet');d.innerHTML='<div><h2>Share</h2><p id="sharet"></p><ul></ul><label>Link<input readonly></label><div class="acts"><button class="btn solid" data-copy>Copy link</button><button class="btn line" data-shut>Close</button></div></div>';document.body.append(d);
+    d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-shut],a'))d.close();if(e.target.closest('[data-copy]')){const i=$('input',d),ok=()=>{d.close();toast('Link copied')};i.select();if(navigator.clipboard)navigator.clipboard.writeText(i.value).then(ok,()=>{document.execCommand('copy');ok()});else{document.execCommand('copy');ok()}}})}
+  const t=encodeURIComponent(title),u=encodeURIComponent(url);$('#sharet').textContent=title;$('input',d).value=url;
+  $('ul',d).innerHTML=[['WhatsApp','https://wa.me/?text='+t+'%0A'+u],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+u],['Telegram','https://t.me/share/url?url='+u+'&text='+t],['X','https://twitter.com/intent/tweet?text='+t+'&url='+u],['Email','mailto:?subject='+t+'&body='+u]].map(([n,h])=>`<li><a class="btn line" href="${h}" target="_blank" rel="noopener">${n}</a></li>`).join('');
+  d.showModal()}
 /* ---------- gallery and schedule ---------- */
 let want='',shots=[],at=0;
 function light(i){
-  let d=$('.light');if(!d){d=document.createElement('dialog');d.className='light';d.setAttribute('aria-label','Photo');d.innerHTML='<img alt=""><p></p><button class="icon x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.400 5 5.600 5.600L17.600 5 19 6.400 13.400 12l5.600 5.600-1.400 1.400-5.600-5.600L6.400 19 5 17.600l5.600-5.600L5 6.400z"/></svg></button><button class="icon p" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="m15.500 4.500-7.500 7.500 7.500 7.500 1.800-1.800-5.700-5.700 5.700-5.700z"/></svg></button><button class="icon n" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="m8.500 4.500 7.500 7.500-7.500 7.500-1.800-1.800 5.700-5.700-5.700-5.700z"/></svg></button>';document.body.append(d);
-    d.addEventListener('click',e=>{if(e.target.closest('.p'))light(at-1);else if(e.target.closest('.n'))light(at+1);else if(e.target.closest('.x')||e.target===d)d.close()});
+  let d=$('.light');if(!d){d=document.createElement('dialog');d.className='light';d.setAttribute('aria-label','Photo');d.innerHTML='<img alt=""><p></p><button class="icon x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.400 5 5.600 5.600L17.600 5 19 6.400 13.400 12l5.600 5.600-1.400 1.400-5.600-5.600L6.400 19 5 17.600l5.600-5.600L5 6.400z"/></svg></button><button class="icon s" aria-label="Share this photo"><svg viewBox="0 0 24 24"><path d="M17.500 15.300c-.9 0-1.700.4-2.300 1l-6-3.500a3.300 3.300 0 0 0 0-1.600l6-3.500a3.200 3.200 0 1 0-.8-1.500L8.300 9.700a3.200 3.200 0 1 0 0 4.600l6.100 3.500a3.200 3.200 0 1 0 3.100-2.500z"/></svg></button><button class="icon p" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="m15.500 4.500-7.500 7.500 7.500 7.500 1.800-1.800-5.700-5.700 5.700-5.700z"/></svg></button><button class="icon n" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="m8.500 4.500 7.500 7.500-7.500 7.500-1.800-1.800 5.700-5.700-5.700-5.700z"/></svg></button>';document.body.append(d);
+    d.addEventListener('click',e=>{if(e.target.closest('.s'))give(shots[at].dataset.cap+', '+document.title.split(' | ').pop(),'share/photo-'+shots[at].dataset.name+'/index.html');else if(e.target.closest('.p'))light(at-1);else if(e.target.closest('.n'))light(at+1);else if(e.target.closest('.x')||e.target===d)d.close()});
     d.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')light(at-1);if(e.key==='ArrowRight')light(at+1)})}
   at=(i+shots.length)%shots.length;const b=shots[at];$('img',d).src=b.dataset.photo;$('img',d).alt=b.dataset.cap;$('p',d).textContent=b.dataset.cap;if(!d.open)d.showModal();
 }
@@ -71,6 +81,7 @@ function feeds(root){
 function extras(root){
   feeds(root);
   shots=$$('[data-photo]',root);shots.forEach((b,i)=>b.addEventListener('click',()=>light(i)));
+  if(!PREVIEW&&shots.length){const i=shots.findIndex(b=>b.dataset.name===location.hash.slice(1));if(i>=0)light(i)}
   const c=$('#coming',root);if(c){const t=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);$$('#past li',root).filter(l=>l.dataset.date>=t).forEach(l=>c.prepend(l));$('.none',root).hidden=!!c.children.length}
 }
 /* ---------- kalam page ---------- */
@@ -91,11 +102,12 @@ function setup(root){
   }
   const V=$$('.versions button,.clips button,.episode>button',root),E=$('.eps',root);
   function pick(b,go,at){V.forEach(x=>x.setAttribute('aria-current',x===b));pl.dataset.yt=b.dataset.yt;const u=$('.under a',root),n=$('.now',root);u.href='https://www.youtube.com/watch?v='+b.dataset.yt;u.textContent=b.dataset.ch+' on YouTube';if(n)n.textContent=$('b',b).textContent;
-    if(E){const w=$('.ep [data-wa]',E),c=$('.nowasks',E);$('.when',E).textContent=$('small',b).textContent;c.replaceChildren(...$$('.asks',b.parentNode).map(x=>x.cloneNode(true)));w.dataset.wa=w.dataset.wa.replace(/^.*(?=, )/,()=>$('b',b).textContent);share()}
+    if(E){const w=$('.ep [data-wa]',E),c=$('.nowasks',E);$('.when',E).textContent=$('small',b).textContent;c.replaceChildren(...$$('.asks',b.parentNode).map(x=>x.cloneNode(true)));w.dataset.wa=w.dataset.wa.replace(/^.*(?=, )/,()=>$('b',b).textContent)}
+    if(!id){const g=$('.watch [data-share],.stagebox [data-share]',root);if(g){g.dataset.share='share/'+b.dataset.yt+'/index.html';g.dataset.title=g.dataset.title.replace(/^.*(?=, )/,()=>$('b',b).textContent)}}share();
     if(go){play(b.dataset.yt,at);pl.scrollIntoView({block:'center'})}else{const h=$('button>.thumb,button>img',pl),t=$('.thumb',b).cloneNode(true);const l=$('.len',t);if(l)l.remove();if(h)h.replaceWith(t)}}
   V.forEach(b=>b.addEventListener('click',()=>pick(b,true)));
   const h0=want||(PREVIEW?'':location.hash.slice(1)),w0=h0&&V.find(b=>b.dataset.yt===h0);want='';if(w0)pick(w0,false);
-  function share(){const w=$('[data-wa]',root);if(w&&!PREVIEW)w.href='https://wa.me/?text='+encodeURIComponent(w.dataset.wa+'\n'+location.href.split('#')[0]+(E?'#'+pl.dataset.yt:''))}
+  function share(){const w=$('[data-wa]',root);if(w&&!PREVIEW)w.href='https://wa.me/?text='+encodeURIComponent(w.dataset.wa+'\n'+(E?web('share/'+pl.dataset.yt+'/index.html'):web('kalam/'+id+'/index.html')))}
   share();
   if(!E)return;
   /* vlogs and interviews: a question starts the video at its minute */
@@ -117,6 +129,7 @@ document.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList
 document.addEventListener('click',e=>{
   const s=e.target.closest('[data-save]');
   if(s){e.preventDefault();const id=s.dataset.save;let l=store.get('saved');const on=l.includes(id);l=on?l.filter(i=>i!==id):[id,...l];store.set('saved',l);toast(on?'Removed from saved':'Saved in this browser');rows();if(!P.hidden&&mode==='saved')list();return}
+  const g=e.target.closest('[data-share]');if(g){give(g.dataset.title,g.dataset.share);return}
   const o=e.target.closest('[data-open]');if(o){e.preventDefault();$('#menu').hidden=true;open(o.dataset.open||'all',o.dataset.set?JSON.parse(o.dataset.set):null);return}
   const mn=$('#menu');if(e.target.closest('[data-menu]')){mn.hidden=!mn.hidden;return}mn.hidden=true;
   if(e.target.closest('#look')){const R=document.documentElement,l=R.dataset.look==='light'?'':'light';if(l)R.dataset.look=l;else delete R.dataset.look;try{localStorage.setItem('look',l)}catch(x){}return}

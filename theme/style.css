@@ -149,7 +149,19 @@ ul{list-style:none}
 .under a,.foot a{text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 .about .ur,.about .naskh{font-size:clamp(28px,3.2vw,36px);font-weight:600;line-height:2;text-align:left}
 .about h1{font-size:clamp(21px,2.2vw,28px);line-height:1.2;font-weight:600}
-.about .acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+.about .acts,.ep .acts,.stagebox .acts{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 22px}
+@media(max-width:420px){.about .acts .btn{padding-inline:14px;gap:7px}}
+[data-share] svg{width:19px;height:19px;fill:currentColor}
+.sharebox{border:0;border-radius:14px;padding:0;width:min(460px,calc(100% - 32px));background:var(--panel);color:var(--ink)}
+.sharebox::backdrop{background:rgb(0 0 0/.66)}
+.sharebox>div{padding:24px}
+.sharebox h2{font-size:24px;font-weight:600;line-height:1.2}
+.sharebox p{color:var(--soft);margin:4px 0 16px;line-height:1.9;font-family:"Anek Latin","Nastaliq",sans-serif}
+.sharebox ul{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.sharebox label{display:grid;gap:4px;font-size:14.5px;color:var(--soft)}
+.sharebox input{min-height:44px;border:2px solid var(--tint2);border-radius:10px;background:var(--ground);padding:0 12px;color:var(--ink)}
+.sharebox .acts{display:flex;gap:10px;margin-top:16px}
+.foot [data-share]{margin:6px 0 12px;justify-self:start}
 .about .btn{padding:0 18px}
 .about .btn.keep svg{fill:none;stroke:currentColor;stroke-width:2}
 .about .btn.keep[aria-pressed=true] svg{fill:var(--accent);stroke:var(--accent)}
@@ -304,6 +316,7 @@ ul{list-style:none}
 .light p{padding:12px 76px 20px;text-align:center;line-height:1.4}
 .light .icon{position:absolute;background:rgb(0 0 0/.62);color:#fff}
 .light .x{top:12px;right:12px}
+.light .s{top:12px;left:12px}.light .s svg{width:20px;height:20px;fill:currentColor}
 .light .p{left:12px;bottom:12px}
 .light .n{right:12px;bottom:12px}
 
