@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the website from the data folder.   python3 build.py   ->  site/
 Everything about the artist is in data/. The theme folder is the same for every artist."""
-import csv,json,html,shutil,sys,re,datetime,collections
+import hashlib,csv,json,html,shutil,sys,re,datetime,collections
 from pathlib import Path
 H=Path(__file__).parent;D=H/'data';e=lambda s:html.escape(str(s),True)
 S=json.loads((D/'site.json').read_text('utf-8'));PRE=False
@@ -198,20 +198,24 @@ def shell(body,R,title,desc,img='',extra=''):
     ms='<meta name="claude:search" content="Preview of a streaming-style website for a naat khwan with about 320 kalam: a featured banner, rows of hamd, naat and manqabat that scroll sideways, album covers, spelling-proof search with filters, kalam pages with lyrics in several scripts, and pages for complete mehfils, interviews, vlogs, a photo gallery, the mehfil schedule, posts, about and contact. Dark by default with a light mode.">' if PRE else ''
     return f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>{e(title)}</title>{ms}<meta name="description" content="{e(desc)}"><meta name="theme-color" content="{S['colours']['dark']['ground']}">{og}
-<link rel="icon" href="{R}img/mark-icon.svg" type="image/svg+xml">{'' if PRE else f'<link rel="apple-touch-icon" href="{R}img/icon-180.png"><link rel="manifest" href="{R}site.webmanifest">'}<link rel="preload" href="{R}fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin><style>:root{{{va("dark")}}}:root[data-look=light]{{{va("light")}}}</style><link rel="stylesheet" href="{R}style.css"><script>try{{if(localStorage.getItem('look')==='light')document.documentElement.dataset.look='light'}}catch(e){{}}</script></head><body>
+<link rel="icon" href="{R}img/mark-icon.svg" type="image/svg+xml">{'' if PRE else f'<link rel="apple-touch-icon" href="{R}img/icon-180.png"><link rel="manifest" href="{R}site.webmanifest">'}<link rel="preload" href="{R}fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin><style>:root{{{va("dark")}}}:root[data-look=light]{{{va("light")}}}</style><link rel="stylesheet" href="{R}style.css{VER("style.css")}"><script>try{{if(localStorage.getItem('look')==='light')document.documentElement.dataset.look='light'}}catch(e){{}}</script></head><body>
 <div class="bar"><div class="wrap"><a class="brand" href="{R}index.html"><span class="mark" aria-hidden="true"></span>{e(S['name'])}</a><nav class="nav" aria-label="Main menu">{nav}</nav><button class="find" data-open="all" aria-label="Search">{svg('search')}<span>Search</span></button><button class="icon" id="look" aria-label="Light or dark look">{svg('mode')}</button></div></div>
 <main>{body}</main>
 <footer class="foot"><div class="ajrak"></div><div class="wrap"><span class="mark" aria-hidden="true"></span><div><p>Videos play from YouTube: his own channels ({ch}), the labels that released them, and other uploads where no official one exists.</p><p class="flinks">{"".join(f'<a href="{R}{p}/index.html">{t}</a>' for p,t in NAV[:3]+EXTRA+NAV[3:])}</p>{note}</div></div></footer>
 <nav class="dock" aria-label="Main"><a href="{R}index.html">{svg('home')}Home</a><button data-open="all">{svg('search')}Search</button><button data-open="saved">{svg('heart')}Saved</button><button data-menu>{svg('more')}More{DOT}</button></nav>
 <div class="menu" id="menu" hidden>{nav}{"".join(f'<a href="{R}{p}/index.html">{t}</a>' for p,t in EXTRA)}</div>
 <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden><div class="top"><div class="wrap"><h2 class="sr" id="ptitle">Search</h2><div class="field"><input id="q" type="search" placeholder="Search in Urdu or Roman" autocomplete="off" aria-label="Search in Urdu or Roman"><button class="icon" id="close" aria-label="Close search">{svg('close')}</button></div><div class="filters">{fl}<button id="clear" hidden>Clear</button></div></div></div><div class="wrap"><p class="count" id="count" role="status"></p><p class="empty" id="none" hidden></p><ul class="grid" id="results"></ul></div></div>
-{extra}<script>window.ROOT={json.dumps(R)};window.PREVIEW={json.dumps(PRE)}</script><script src="{R}data.js"></script><script src="{R}app.js"></script></body></html>'''
+{extra}<script>window.ROOT={json.dumps(R)};window.PREVIEW={json.dumps(PRE)}</script><script src="{R}data.js{VER("data.js")}"></script><script src="{R}app.js{VER("app.js")}"></script></body></html>'''
+# a changed file gets a new address, so visitors never see an old copy with a new page
+VERS={}
+VER=lambda f:'' if PRE else '?'+VERS[f]
 def main(out,pre):
     global PRE;PRE=pre
     shutil.rmtree(out,ignore_errors=True);shutil.copytree(H/'theme',out)
     AU={a['title']:a['title_urdu'] for a in ALB}
     idx=[dict(id=k['id'],yt=k['vs'][0]['youtube'],urdu=k['title_urdu'],roman=k['title_roman'],also=k['also_spelled'],hindi=k['title_hindi'],cat=k['category'],lang=k['language'],zikr=k['zikr'],live=[x for x,t in(('Studio',any(v['recording']!='Live' for v in k['vs'])),('Live',any(v['recording']=='Live' for v in k['vs']))) if t],album=k['album'],albumUrdu=AU.get(k['album'],''),year=k['year'],poet=k['poet'],len=k['vs'][0]['len'],views=k['v'],lyr='Yes' if k['lyrics'] else '',**({'local':pic(k['id'],'')} if pre else {})) for k in MAIN]
     (out/'data.js').write_text('window.KALAM='+json.dumps(idx,ensure_ascii=False,separators=(',',':'))+';','utf-8')
+    for f in('style.css','app.js','data.js'):VERS[f]=hashlib.md5((out/f).read_bytes()).hexdigest()[:8]
     if pre:shutil.copytree(H/'preview-img',out/'preview-img')
     # lets a phone keep the site as an icon that opens like an app
     G=S['colours']['dark']['ground'];(out/'site.webmanifest').write_text(json.dumps(dict(name=S['name'],short_name=S.get('short_name',S['name']),start_url='./index.html',scope='./',display='standalone',background_color=G,theme_color=G,icons=[dict(src=f'img/icon-{n}.png',sizes=f'{n}x{n}',type='image/png',purpose=u) for n in(192,512) for u in('any','maskable')]),ensure_ascii=False,indent=1),'utf-8')
