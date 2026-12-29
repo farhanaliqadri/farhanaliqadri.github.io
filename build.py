@@ -42,11 +42,13 @@ def pic(i,yt,q='hqdefault'):
     if yt in SMALL:q='hqdefault'
     if not PRE:return f'https://i.ytimg.com/vi/{yt}/{q}.jpg'
     return f'preview-img/{i}.jpg' if i and (H/'preview-img'/f'{i}.jpg').exists() else ''
+# a kalam can be in more than one language: 'Arabic, Urdu' (the first one is the language of its title)
+tongues=lambda k:[x.strip() for x in k['language'].split(',') if x.strip()]
 LC={'Punjabi':'pa','Sindhi':'sd','Saraiki':'skr','Persian':'fa','Arabic':'ar','Balochi':'bal'}
 def ur(k,tag='p'):
     if not k['title_urdu']:return ''
-    c='naskh' if k['language'] in('Sindhi','Arabic','Balochi') else 'ur'
-    return f'<{tag} class="{c}" lang="{LC.get(k["language"],"ur")}" dir="rtl">{e(k["title_urdu"])}</{tag}>'
+    t1=(tongues(k)+[''])[0];c='naskh' if t1 in('Sindhi','Arabic','Balochi') else 'ur'
+    return f'<{tag} class="{c}" lang="{LC.get(t1,"ur")}" dir="rtl">{e(k["title_urdu"])}</{tag}>'
 # the red New sign: only for videos whose upload date is known, for two weeks
 fresh=lambda v:bool(v.get('uploaded')) and 0<=(TODAY-datetime.date.fromisoformat(v['uploaded'])).days<=14
 def tile(i,yt,name,ln,new=False):
@@ -126,7 +128,7 @@ def home():
     L=lambda f,all,**q:([card(k,R) for k in pick(f,**q)],all)
     return f'''<section class="hero" aria-label="Featured kalam"><div class="slides">{sl}</div><div class="steps"><button class="icon" data-slide="-1" aria-label="Previous featured kalam">{svg("prev")}</button><button class="icon" data-slide="1" aria-label="Next featured kalam">{svg("next")}</button></div></section>
 {row('Recently watched',[],id='recent',hidden=True)}{row(f"From {e(S['name'])}’s own channel",oc[:18])}{row('Your saved kalam',[],id='saved',hidden=True)}{row('New arrivals',nc[:18])}{row('Most watched',[card(k,R,big(k['v'])+' views') for k in pick(lambda k:1)],{})}
-{row('Albums',al,cls='alb')}{row('Naat',*L(lambda k:k['category']=='Naat',{'category':'Naat'}))}{row('Hamd',*L(lambda k:k['category']=='Hamd',{'category':'Hamd'}))}{row('Manqabat',*L(lambda k:k['category']=='Manqabat',{'category':'Manqabat'}))}{row('Sindhi kalam',*L(lambda k:k['language']=='Sindhi',{'language':'Sindhi'}))}{row('Punjabi and Saraiki kalam',*L(lambda k:k['language'] in('Punjabi','Saraiki'),''))}{row('Live from mehfils',[card(k,R,big(next(v['v'] for v in k['vs'] if v['recording']=='Live'))+' views',next(v for v in k['vs'] if v['recording']=='Live')) for k in pick(lambda k:any(v['recording']=='Live' for v in k['vs']))],'')}{prow('Mehfil')}{prow('Vlog')}{prow('Interview')}{prow('Live')}{row('Collections and full albums',[colcard(v) for v in COL[:20]],'')}'''
+{row('Albums',al,cls='alb')}{row('Naat',*L(lambda k:k['category']=='Naat',{'category':'Naat'}))}{row('Hamd',*L(lambda k:k['category']=='Hamd',{'category':'Hamd'}))}{row('Manqabat',*L(lambda k:k['category']=='Manqabat',{'category':'Manqabat'}))}{row('Sindhi kalam',*L(lambda k:'Sindhi' in tongues(k),{'language':'Sindhi'}))}{row('Punjabi and Saraiki kalam',*L(lambda k:{'Punjabi','Saraiki'}&set(tongues(k)),''))}{row('Live from mehfils',[card(k,R,big(next(v['v'] for v in k['vs'] if v['recording']=='Live'))+' views',next(v for v in k['vs'] if v['recording']=='Live')) for k in pick(lambda k:any(v['recording']=='Live' for v in k['vs']))],'')}{prow('Mehfil')}{prow('Vlog')}{prow('Interview')}{prow('Live')}{row('Collections and full albums',[colcard(v) for v in COL[:20]],'')}'''
 TAB={'urdu':('اردو','ur','ur','rtl'),'sindhi':('سنڌي','naskh','sd','rtl'),'punjabi':('پنجابی','ur','pa','rtl'),'saraiki':('سرائیکی','ur','skr','rtl'),'persian':('فارسی','ur','fa','rtl'),'arabic':('العربية','naskh','ar','rtl'),'bengali':('Bengali','ro','bn','ltr'),'balochi':('بلوچی','naskh','bal','rtl'),'original':('Original','ur','ur','rtl'),'roman':('Roman','ro','ur-Latn','ltr'),'hindi':('हिन्दी','hi','hi','ltr'),'english':('English','en','en','ltr')}
 def page(k,R):
     vs=k['vs'];lead=vs[0];n=e(k['title_roman']);note=S.get('lyric_notes',{}).get(k['id'],'')
@@ -196,7 +198,7 @@ def shell(body,R,title,desc,img='',extra=''):
     img=img or (S['site_url'].rstrip('/')+'/img/share.jpg' if S['site_url'] else '')
     opt=lambda n,label,vals:f'<select name="{n}" aria-label="{label}"><option value="">{label}</option>'+''.join(f'<option>{e(v)}</option>' for v in vals)+'</select>'
     u=lambda c:sorted({k[c] for k in MAIN if k[c]})
-    fl=opt('category','Category',[c for c in('Hamd','Naat','Manqabat','Sufi Kalam','Others') if c in u('category')])+opt('language','Language',u('language'))+opt('zikr','Zikr or duff',[z for z in('With Zikr','With Duff','Without Zikr') if z in u('zikr')])+opt('live','Studio or live',['Studio','Live'])+opt('album','Album',u('album'))+opt('year','Year',u('year')[::-1])+opt('lyrics','Lyrics',['Yes'])
+    fl=opt('category','Category',[c for c in('Hamd','Naat','Manqabat','Sufi Kalam','Mili Naghma','Others') if c in u('category')])+opt('language','Language',sorted({t for k in MAIN for t in tongues(k)}))+opt('zikr','Zikr or duff',[z for z in('With Zikr','With Duff','Without Zikr') if z in u('zikr')])+opt('live','Studio or live',['Studio','Live'])+opt('album','Album',u('album'))+opt('year','Year',u('year')[::-1])+opt('lyrics','Lyrics',['Yes'])
     nav=''.join(f"<button data-open=\"all\" data-set='{json.dumps(s)}'>{t}{NEW if NEWCAT&set(s.values()) else ''}</button>" for t,s in(('Hamd',{'category':'Hamd'}),('Naat',{'category':'Naat'}),('Manqabat',{'category':'Manqabat'}),('Lyrics',{'lyrics':'Yes'})))+''.join(f'<a href="{R}{p}/index.html">{t}{DOT if p=="posts" else NEW if p in NEWPAGE else ""}</a>' for p,t in NAV)
     ch=', '.join(f'<a href="{b}" target="_blank" rel="noopener">{e(a)}</a>' for a,b in S['channels'])
     note=f'<p>{e(S["sample_note"])}</p>' if S.get('sample_note') else ''
@@ -220,7 +222,7 @@ def main(out,pre):
     global PRE;PRE=pre
     shutil.rmtree(out,ignore_errors=True);shutil.copytree(H/'theme',out)
     AU={a['title']:a['title_urdu'] for a in ALB}
-    idx=[dict(id=k['id'],yt=k['vs'][0]['youtube'],urdu=k['title_urdu'],roman=k['title_roman'],also=k['also_spelled'],hindi=k['title_hindi'],cat=k['category'],lang=k['language'],zikr=k['zikr'],live=[x for x,t in(('Studio',any(v['recording']!='Live' for v in k['vs'])),('Live',any(v['recording']=='Live' for v in k['vs']))) if t],album=k['album'],albumUrdu=AU.get(k['album'],''),year=k['year'],poet=k['poet'],len=k['vs'][0]['len'],views=k['v'],lyr='Yes' if k['lyrics'] else '',**({'local':pic(k['id'],'')} if pre else {})) for k in MAIN]
+    idx=[dict(id=k['id'],yt=k['vs'][0]['youtube'],urdu=k['title_urdu'],roman=k['title_roman'],also=k['also_spelled'],hindi=k['title_hindi'],cat=k['category'],lang=tongues(k),zikr=k['zikr'],live=[x for x,t in(('Studio',any(v['recording']!='Live' for v in k['vs'])),('Live',any(v['recording']=='Live' for v in k['vs']))) if t],album=k['album'],albumUrdu=AU.get(k['album'],''),year=k['year'],poet=k['poet'],len=k['vs'][0]['len'],views=k['v'],lyr='Yes' if k['lyrics'] else '',**({'local':pic(k['id'],'')} if pre else {})) for k in MAIN]
     (out/'data.js').write_text('window.KALAM='+json.dumps(idx,ensure_ascii=False,separators=(',',':'))+';','utf-8')
     for f in('style.css','app.js','data.js'):VERS[f]=hashlib.md5((out/f).read_bytes()).hexdigest()[:8]
     if pre:shutil.copytree(H/'preview-img',out/'preview-img')
