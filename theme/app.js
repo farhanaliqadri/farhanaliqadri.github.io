@@ -132,4 +132,6 @@ const main=$('main'),home=PREVIEW?main.innerHTML:'';
 function show(id){const t=id&&document.getElementById('page-'+id);main.innerHTML=t?t.innerHTML:home;scrollTo(0,0);try{history.replaceState(null,'','#'+(t?id:'home'))}catch(e){}setup(main);rows();allEnds()}
 if(PREVIEW&&location.hash.length>1&&document.getElementById('page-'+location.hash.slice(1)))show(location.hash.slice(1));else{setup(document);rows()}
 allEnds();
+/* red dot on Social Media: blinks three times once per visit, and goes away for the day after the page is opened */
+if(!PREVIEW)try{const d=new Date().toDateString();if(/\/posts\//.test(location.pathname))localStorage.setItem('posts-seen',d);const on=localStorage.getItem('posts-seen')!==d,calm=sessionStorage.getItem('blinked');$$('[data-dot]').forEach(x=>x.hidden=!on);if(calm)document.documentElement.classList.add('calm');sessionStorage.setItem('blinked','1')}catch(e){}
 })();

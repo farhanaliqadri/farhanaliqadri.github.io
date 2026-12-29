@@ -47,6 +47,18 @@ ul{list-style:none}
 .find svg{width:20px;height:20px;fill:currentColor}
 @media(min-width:1000px){.nav{display:flex}.find{padding:0 22px 0 16px}.find span{display:inline}body{padding-bottom:0}}
 
+/* red signs in the menu and on new videos */
+.dot{width:8px;height:8px;border-radius:50%;background:#ff4d63;margin-inline-start:7px;animation:blink 1.1s ease-in-out 3}
+.new{font:600 12px/1 "Anek Latin",sans-serif;background:#c4314b;color:#fff;border-radius:4px;padding:4px 6px 2px;animation:blink 1.1s ease-in-out 3}
+.nav>*{position:relative;white-space:nowrap}
+.nav .new{position:absolute;top:-7px;inset-inline-start:50%;transform:translateX(-50%)}
+.menu .new{margin-inline-start:8px}
+.thumb .new{position:absolute;left:8px;top:8px;animation:none}
+.dock [data-menu]{position:relative}.dock .dot{position:absolute;top:10px;left:calc(50% + 14px);margin:0}
+.calm .dot,.calm .new{animation:none}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.dot,.new{animation:none}}
+
 /* featured banner */
 .hero{position:relative;overflow:hidden;background:#151a2d;color:#fff}
 .slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -218,7 +230,8 @@ ul{list-style:none}
 .feed>div{height:var(--h);background:var(--panel);border-radius:10px;overflow:hidden;display:grid;place-items:center;text-align:center}
 .feed p{padding:24px;color:var(--soft)}
 .feed iframe{display:block;width:100%;height:100%;border:0;background:#fff}
-@media(min-width:1000px) and (max-width:1190px){.nav{gap:4px 12px}.nav [href*="posts/"]{display:none}}
+@media(min-width:1000px) and (max-width:1320px){.nav{gap:4px 15px}}
+@media(min-width:1000px) and (max-width:1210px){.nav{gap:4px 12px}.nav [href*="posts/"]{display:none}}
 
 /* search and saved */
 .panel{position:fixed;inset:0;z-index:40;background:var(--ground);overflow-y:auto;padding-bottom:90px}

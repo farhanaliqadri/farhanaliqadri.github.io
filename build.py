@@ -44,12 +44,14 @@ def ur(k,tag='p'):
     if not k['title_urdu']:return ''
     c='naskh' if k['language'] in('Sindhi','Arabic','Balochi') else 'ur'
     return f'<{tag} class="{c}" lang="{LC.get(k["language"],"ur")}" dir="rtl">{e(k["title_urdu"])}</{tag}>'
-def tile(i,yt,name,ln):
+# the red New sign: only for videos whose upload date is known, for two weeks
+fresh=lambda v:bool(v.get('uploaded')) and 0<=(TODAY-datetime.date.fromisoformat(v['uploaded'])).days<=14
+def tile(i,yt,name,ln,new=False):
     p=pic(i,yt);im=f'<img src="{p}" alt="" loading="lazy" width="480" height="270">' if p else f'<span class="noimg">{e(name)}</span>'
-    return f'<div class="thumb">{im}{f"<span class=len>{ln}</span>" if ln else ""}</div>'
+    return f'<div class="thumb">{im}{'<span class="new">New</span>' if new else ''}{f"<span class=len>{ln}</span>" if ln else ""}</div>'
 def card(k,R,sub='',v=None):
     v=v or k['vs'][0];n=e(k['title_roman']);t=f'{ur(k)}<p class="rom">{n}</p>' if k['title_urdu'] else f'<p class="rom first">{n}</p>'
-    return f'<li class="card"><a href="{R}kalam/{k["id"]}/index.html">{tile(k["id"],v["youtube"],k["title_roman"],v["len"])}{t}<p class="sub">{e(sub or ", ".join(x for x in(k["category"],k["language"]) if x))}</p></a><button class="save" data-save="{k["id"]}" aria-label="Save {n}">{svg("heart")}</button></li>'
+    return f'<li class="card"><a href="{R}kalam/{k["id"]}/index.html">{tile(k["id"],v["youtube"],k["title_roman"],v["len"],fresh(v))}{t}<p class="sub">{e(sub or ", ".join(x for x in(k["category"],k["language"]) if x))}</p></a><button class="save" data-save="{k["id"]}" aria-label="Save {n}">{svg("heart")}</button></li>'
 def row(t,items,all='',id='',cls='',hidden=False):
     if not items and not hidden:return ''
     more=f"<button class=\"all\" data-open=\"all\" data-set='{e(json.dumps(all))}'>See all</button>" if all!='' else ''
@@ -62,7 +64,7 @@ acover=lambda a:f'<img src="img/albums/{a["cover"]}" alt="" loading="lazy" width
 PW=S.get('programme_words',{})
 def psub(p):return ', '.join(x for x in(p['date'],big(p['v'])+' views' if p['v'] else '') if x)
 def pcard(p,R):
-    return f'<li class="card"><a href="{R}{PW[p["type"]][0]}/index.html#{p["youtube"]}">{tile("",p["youtube"],p["title"],p["len"])}<p class="rom first">{e(p["title"])}</p><p class="sub">{e(psub(p))}</p></a></li>'
+    return f'<li class="card"><a href="{R}{PW[p["type"]][0]}/index.html#{p["youtube"]}">{tile("",p["youtube"],p["title"],p["len"],fresh(p))}<p class="rom first">{e(p["title"])}</p><p class="sub">{e(psub(p))}</p></a></li>'
 def pages_nav(R,on):
     L=[(PW[t][0],PW[t][1]) for t in PW if any(p['type']==t for p in PRG)]+([('schedule','Schedule')] if SCH else [])
     return '<nav class="pills" aria-label="More videos">'+''.join(f'<a href="{R}{a}/index.html"{" aria-current=page" if a==on else ""}>{t}</a>' for a,t in L)+'</nav>'
@@ -177,16 +179,18 @@ def social(R):
         if not x.get('embed'):continue
         fr=f'<div class="feed" style="--h:{x.get("height","640px")}"><div data-src="{e(x["embed"])}" data-title="{e(x["name"])} posts"><p>{e(x["name"])} posts load here.</p></div></div>'
         o+=f'<section><h2>{e(x["name"])}</h2>{fr}<p class="under"><a href="{x["url"]}" target="_blank" rel="noopener">Open {e(x["name"])}</a></p></section>'
-    return f'<div class="wrap prose one"><div><h1>Latest posts</h1><p>{"New posts appear here by themselves, straight from his own pages." if o else "Facebook, Instagram and TikTok posts will show here once the page links are added."}</p></div></div><div class="wrap feeds">{o}</div>'
+    return f'<div class="wrap prose one"><div><h1>Social Media</h1><p>{"New posts appear here by themselves, straight from his own pages." if o else "Facebook, Instagram and TikTok posts will show here once the page links are added."}</p></div></div><div class="wrap feeds">{o}</div>'
 HAS=lambda t:t in PW and any(p['type']==t for p in PRG)
-NAV=[(a,t) for a,t,ok in(('mehfils','Mehfils',PRG),('vlogs','Vlogs',HAS('Vlog')),('interviews','Interviews',HAS('Interview')),('gallery','Gallery',GAL),('posts','Posts',any(x.get('embed') for x in SOC)),('about','About',1),('contact','Contact',1)) if ok]
+NAV=[(a,t) for a,t,ok in(('mehfils','Mehfils',PRG),('vlogs','Vlogs',HAS('Vlog')),('interviews','Interviews',HAS('Interview')),('gallery','Gallery',GAL),('posts','Social Media',any(x.get('embed') for x in SOC)),('about','About',1),('contact','Contact',1)) if ok]
 EXTRA=[(PW[t][0],PW[t][1]) for t in PW if HAS(t) and PW[t][0] not in dict(NAV)]+([('story',S['story']['title'])] if STORY else [])+([('schedule','Schedule')] if SCH else [])
+NEW='<i class="new">New</i>';DOT='<i class="dot" data-dot hidden></i>'
+NEWCAT={k['category'] for k in MAIN if any(fresh(v) for v in k['vs'])};NEWPAGE={PW[p['type']][0] for p in PRG if fresh(p) and p['type'] in PW}
 def shell(body,R,title,desc,img='',extra=''):
     img=img or (S['site_url'].rstrip('/')+'/img/share.jpg' if S['site_url'] else '')
     opt=lambda n,label,vals:f'<select name="{n}" aria-label="{label}"><option value="">{label}</option>'+''.join(f'<option>{e(v)}</option>' for v in vals)+'</select>'
     u=lambda c:sorted({k[c] for k in MAIN if k[c]})
     fl=opt('category','Category',[c for c in('Hamd','Naat','Manqabat','Sufi Kalam','Others') if c in u('category')])+opt('language','Language',u('language'))+opt('zikr','Zikr or duff',[z for z in('With Zikr','With Duff','Without Zikr') if z in u('zikr')])+opt('live','Studio or live',['Studio','Live'])+opt('album','Album',u('album'))+opt('year','Year',u('year')[::-1])+opt('lyrics','Lyrics',['Yes'])
-    nav=''.join(f"<button data-open=\"all\" data-set='{json.dumps(s)}'>{t}</button>" for t,s in(('Hamd',{'category':'Hamd'}),('Naat',{'category':'Naat'}),('Manqabat',{'category':'Manqabat'}),('Lyrics',{'lyrics':'Yes'})))+''.join(f'<a href="{R}{p}/index.html">{t}</a>' for p,t in NAV)
+    nav=''.join(f"<button data-open=\"all\" data-set='{json.dumps(s)}'>{t}{NEW if NEWCAT&set(s.values()) else ''}</button>" for t,s in(('Hamd',{'category':'Hamd'}),('Naat',{'category':'Naat'}),('Manqabat',{'category':'Manqabat'}),('Lyrics',{'lyrics':'Yes'})))+''.join(f'<a href="{R}{p}/index.html">{t}{DOT if p=="posts" else NEW if p in NEWPAGE else ""}</a>' for p,t in NAV)
     ch=', '.join(f'<a href="{b}" target="_blank" rel="noopener">{e(a)}</a>' for a,b in S['channels'])
     note=f'<p>{e(S["sample_note"])}</p>' if S.get('sample_note') else ''
     og=f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website">'+(f'<meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">' if img else '')+('<meta name="robots" content="noindex,nofollow">' if S.get('hidden_until_launch') and not PRE else '')
@@ -198,7 +202,7 @@ def shell(body,R,title,desc,img='',extra=''):
 <div class="bar"><div class="wrap"><a class="brand" href="{R}index.html"><span class="mark" aria-hidden="true"></span>{e(S['name'])}</a><nav class="nav" aria-label="Main menu">{nav}</nav><button class="find" data-open="all" aria-label="Search">{svg('search')}<span>Search</span></button><button class="icon" id="look" aria-label="Light or dark look">{svg('mode')}</button></div></div>
 <main>{body}</main>
 <footer class="foot"><div class="ajrak"></div><div class="wrap"><span class="mark" aria-hidden="true"></span><div><p>Videos play from YouTube: his own channels ({ch}), the labels that released them, and other uploads where no official one exists.</p><p class="flinks">{"".join(f'<a href="{R}{p}/index.html">{t}</a>' for p,t in NAV[:3]+EXTRA+NAV[3:])}</p>{note}</div></div></footer>
-<nav class="dock" aria-label="Main"><a href="{R}index.html">{svg('home')}Home</a><button data-open="all">{svg('search')}Search</button><button data-open="saved">{svg('heart')}Saved</button><button data-menu>{svg('more')}More</button></nav>
+<nav class="dock" aria-label="Main"><a href="{R}index.html">{svg('home')}Home</a><button data-open="all">{svg('search')}Search</button><button data-open="saved">{svg('heart')}Saved</button><button data-menu>{svg('more')}More{DOT}</button></nav>
 <div class="menu" id="menu" hidden>{nav}{"".join(f'<a href="{R}{p}/index.html">{t}</a>' for p,t in EXTRA)}</div>
 <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden><div class="top"><div class="wrap"><h2 class="sr" id="ptitle">Search</h2><div class="field"><input id="q" type="search" placeholder="Search in Urdu or Roman" autocomplete="off" aria-label="Search in Urdu or Roman"><button class="icon" id="close" aria-label="Close search">{svg('close')}</button></div><div class="filters">{fl}<button id="clear" hidden>Clear</button></div></div></div><div class="wrap"><p class="count" id="count" role="status"></p><p class="empty" id="none" hidden></p><ul class="grid" id="results"></ul></div></div>
 {extra}<script>window.ROOT={json.dumps(R)};window.PREVIEW={json.dumps(PRE)}</script><script src="{R}data.js"></script><script src="{R}app.js"></script></body></html>'''
@@ -211,7 +215,7 @@ def main(out,pre):
     if pre:shutil.copytree(H/'preview-img',out/'preview-img')
     # lets a phone keep the site as an icon that opens like an app
     G=S['colours']['dark']['ground'];(out/'site.webmanifest').write_text(json.dumps(dict(name=S['name'],short_name=S.get('short_name',S['name']),start_url='./index.html',scope='./',display='standalone',background_color=G,theme_color=G,icons=[dict(src=f'img/icon-{n}.png',sizes=f'{n}x{n}',type='image/png',purpose=u) for n in(192,512) for u in('any','maskable')]),ensure_ascii=False,indent=1),'utf-8')
-    pages={'posts':(social,'Latest posts','Latest posts from Facebook, Instagram and TikTok.'),'about':(about,'About '+S['name'],S['description']),'contact':(contact,'Contact','Contact '+S['name'])}
+    pages={'posts':(social,'Social Media','Latest posts from Facebook, Instagram and TikTok.'),'about':(about,'About '+S['name'],S['description']),'contact':(contact,'Contact','Contact '+S['name'])}
     for t in PW:
         if any(p['type']==t for p in PRG):pages[PW[t][0]]=(prog(t),PW[t][1],PW[t][1]+': '+S['name'])
     if GAL:pages['gallery']=(gallery,'Gallery','Photos, awards and newspaper cuttings of '+S['name'])
